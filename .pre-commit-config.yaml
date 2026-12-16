@@ -1,0 +1,38 @@
+# Conventions Git communes (GitLab, GitHub, Azure DevOps) : hygiène, secrets, message de commit
+# et nom de branche. Installation manuelle (voir README.md) :
+#   pre-commit install --hook-type pre-commit --hook-type commit-msg --hook-type pre-push
+# Mise à jour des révisions épinglées : pre-commit autoupdate
+# 3.2.0 : noms de stages actuels (commit-msg, pre-push) ; default_install_hook_types depuis 2.18.
+minimum_pre_commit_version: "3.2.0"
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+      - id: detect-private-key
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: local
+    hooks:
+      - id: git-commit-msg
+        name: message de commit (Conventional Commits)
+        language: python
+        entry: python scripts/check_git_conventions.py commit-msg
+        stages: [commit-msg]
+      - id: git-branch-name
+        name: nom de branche ({type}/{ticket}-{slug})
+        language: python
+        entry: python scripts/check_git_conventions.py branch
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
